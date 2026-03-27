@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vertex Technologies — Content Calendar Visuals</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080d14;
+    --surface: #0d1117;
+    --card: #111827;
+    --border: #1a2a3a;
+    --blue: #378ADD;
+    --blue-dim: #0c2233;
+    --green: #5abf8a;
+    --red: #e05a5a;
+    --gold: #bfa040;
+    --text: #e0e0e0;
+    --muted: #555;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    margin-bottom: 64px;
+    padding-top: 20px;
+  }
+  .header-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--blue);
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .header h1 span { color: var(--blue); }
+  .header p {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .header-line {
+    width: 60px;
+    height: 2px;
+    background: var(--blue);
+    margin: 20px auto 0;
+    opacity: 0.4;
+  }
+
+  /* ── Grid ── */
+  .posts-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    gap: 32px;
+  }
+
+  /* ── Post Card ── */
+  .post-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .post-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .post-meta { display: flex; align-items: center; gap: 12px; }
+  .post-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--blue);
+    background: var(--blue-dim);
+    border: 1px solid #1a3a55;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+  }
+  .post-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .post-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: #1a1a2a;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .badge.blue { background: var(--blue-dim); color: var(--blue); }
+  .post-body { padding: 24px; }
+
+  /* ── Shared inner card ── */
+  .inner { background: var(--card); border-radius: 10px; padding: 24px; position: relative; overflow: hidden; }
+  .grid-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  /* ── Carousel controls ── */
+  .carousel-wrap { position: relative; }
+  .slide { display: none; }
+  .slide.active { display: block; }
+  .carousel-controls {
+    display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px;
+  }
+  .ctrl-btn {
+    background: #1a2a3a; border: 1px solid #2a3a4a; color: var(--blue);
+    padding: 6px 16px; border-radius: 6px; cursor: pointer;
+    font-size: 11px; font-family: var(--mono); transition: all .2s;
+  }
+  .ctrl-btn:hover { background: #0c1e2e; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #2a2a3a; cursor: pointer; transition: background .2s; }
+  .dot.active { background: var(--blue); }
+  .slide-counter { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+  /* ── Tags ── */
+  .tags {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px;
+    padding-top: 16px; border-top: 1px solid var(--border);
+  }
+  .tag {
+    background: #1a1a2a; color: var(--muted);
+    font-size: 10px; padding: 3px 10px; border-radius: 20px;
+    font-family: var(--mono);
+  }
+
+  /* ── Poll options ── */
+  .opt {
+    background: #1a1a2a; border: 1px solid #2a2a3a; border-radius: 8px;
+    padding: 12px 16px; cursor: pointer; transition: all .2s;
+    display: flex; align-items: center; gap: 12px; margin-bottom: 8px;
+  }
+  .opt:hover { border-color: var(--blue); background: #0c1a2a; }
+  .opt.voted { border-color: var(--green); background: #0c1e14; cursor: default; }
+  .bar-wrap { flex: 1; background: #111; border-radius: 2px; height: 4px; overflow: hidden; }
+  .bar { height: 4px; border-radius: 2px; background: var(--blue); transition: width .6s ease; }
+  .pct { color: var(--blue); font-size: 11px; min-width: 32px; text-align: right; font-family: var(--mono); display: none; }
+
+  /* ── Stat grids ── */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-box { background: #1a1a2a; border-radius: 8px; padding: 14px; text-align: center; }
+  .stat-val { font-size: 22px; font-weight: 600; }
+  .stat-label { color: var(--muted); font-size: 10px; margin-top: 4px; font-family: var(--mono); }
+
+  /* ── Pipeline ── */
+  .pipe { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+  .pipe-node {
+    background: var(--blue-dim); border: 1px solid #1a3a55;
+    border-radius: 4px; padding: 5px 12px;
+    font-size: 11px; color: var(--blue); font-family: var(--mono);
+  }
+  .pipe-node.green { background: #1e2d1e; border-color: #2a4a2a; color: var(--green); }
+  .pipe-arr { color: var(--blue); font-size: 16px; }
+
+  /* ── Team member ── */
+  .team-member {
+    display: flex; align-items: center; gap: 12px;
+    background: #1a1a2a; border-radius: 8px; padding: 12px; margin-bottom: 8px;
+  }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: #fff; flex-shrink: 0;
+    font-family: var(--sans);
+  }
+
+  /* ── CTA block ── */
+  .cta-block {
+    background: var(--blue-dim); border: 1px solid #1a3a55;
+    border-radius: 8px; padding: 14px; text-align: center; margin-top: 16px;
+  }
+  .cta-label { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+  .cta-btn {
+    display: inline-block; color: var(--blue);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+
+  /* ── Checklist ── */
+  .check-item {
+    display: flex; align-items: center; gap: 10px;
+    background: #1a1a2a; border-radius: 6px; padding: 10px 14px; margin-bottom: 8px;
+  }
+  .check-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── Quote ── */
+  .quote-mark { color: var(--blue); font-size: 48px; line-height: 1; font-family: Georgia, serif; opacity: 0.6; margin-bottom: 8px; }
+  .quote-text { font-size: 16px; font-weight: 500; line-height: 1.7; margin-bottom: 20px; }
+  .quote-author {
+    border-top: 1px solid var(--border); padding-top: 16px;
+    display: flex; align-items: center; gap: 14px;
+  }
+
+  /* ── Code block ── */
+  .code-block {
+    background: #0d1117; border-radius: 8px; padding: 14px;
+    font-family: var(--mono); font-size: 11px;
+  }
+  .code-comment { color: var(--muted); }
+  .code-kw { color: #c678dd; }
+  .code-fn { color: var(--blue); }
+  .code-str { color: var(--green); }
+
+  /* ── Sprint board ── */
+  .board { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .board-col { background: #1a1a2a; border-radius: 6px; padding: 10px; }
+  .board-col-title { color: var(--muted); font-size: 9px; letter-spacing: 1px; font-family: var(--mono); margin-bottom: 8px; }
+  .board-ticket { border-radius: 4px; padding: 6px; font-size: 10px; margin-bottom: 4px; font-family: var(--mono); }
+
+  /* ── Review comment ── */
+  .review-comment {
+    display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px;
+  }
+  .mini-avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8px; font-weight: 600; color: #fff; flex-shrink: 0;
+  }
+  .comment-bubble { border-radius: 6px; padding: 8px; font-size: 10px; color: var(--muted); flex: 1; font-family: var(--mono); }
+
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .slide.active { animation: fadeIn .3s ease; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">VERTEX TECHNOLOGIES</div>
+  <h1>Content Calendar <span>Visuals</span></h1>
+  <p>2-week social media campaign — illustrative examples generated by Claude AI</p>
+  <div class="header-line"></div>
+</div>
+
+<div class="posts-grid">
+
+  <!-- ══════════════════════════════════════════
+       POST 1 — THOUGHT LEADERSHIP CAROUSEL
+  ══════════════════════════════════════════ -->
+  <div class="post-card">
+    <div class="post-header">
+      <div class="post-meta">
+        <span class="post-num">POST 01</span>
+        <span class="post-title">Thought Leadership</span>
+      </div>
+      <div class="post-badges">
+        <span class="badge blue">Carousel</span>
+        <span class="badge">Mon · Week 1</span>
+        <span class="badge">LinkedIn · Facebook</span>
+      </div>
+    </div>
+    <div class="post-body">
+      <div class="carousel-wrap">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <span style="font-family:var(--mono);font-size:10px;color:var(--blue);letter-spacing:2px;">THOUGHT LEADERSHIP</span>
+          <span class="slide-counter" id="c1">01 / 05</span>
+        </div>
+        <div id="s1">
+          <div class="slide active">
+            <div class="inner" style="min-height:200px;display:flex;flex-direction:column;justify-content:center;text-align:center;">
+              <svg class="grid-svg" viewBox="0 0 500 220" preserveAspectRatio="none"><line x1="0" y1="55" x2="500" y2="55" stroke="#1a2a3a" stroke-width="0.5"/><line x1="0" y1="110" x2="500" y2="110" stroke="#1a2a3a" stroke-width="0.5"/><line x1="0" y1="165" x2="500" y2="165" stroke="#1a2a3a" stroke-width="0.5"/><line x1="125" y1="0" x2="125" y2="220" stroke="#1a2a3a" stroke-width="0.5"/><line x1="250" y1="0" x2="250" y2="220" stroke="#1a2a3a" stroke-width="0.5"/><line x1="375" y1="0" x2="375" y2="220" stroke="#1a2a3a" stroke-width="0.5"/><path d="M50 200 Q200 140 300 90 Q400 50 460 20" fill="none" stroke="#378ADD" stroke-width="1" opacity="0.25"/></svg>
+              <div style="position:relative;z-index:1;">
+                <div style="color:var(--muted);font-size:10px;letter-spacing:2px;font-family:var(--mono);margin-bottom:14px;">THE HIDDEN ROLE OF</div>
+                <div style="font-size:20px;font-weight:600;margin-bottom:6px;">Data Engineering</div>
+                <div style="color:var(--blue);font-size:14px;margin-bottom:18px;">in Business Growth</div>
+                <div style="color:var(--muted);font-size:11px;font-family:var(--mono);line-height:1.6;">Data is powerful.<br>But only when engineered to drive decisions.</div>
+              </div>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="inner" style="min-height:200px;display:flex;flex-direction:column;justify-content:center;">
+              <div style="color:var(--muted);font-size:10px;letter-spacing:2px;font-family:var(--mono);margin-bottom:14px;">THE PROBLEM</div>
+              <div style="font-size:15px;font-weight:500;margin-bottom:14px;line-height:1.5;">Most businesses are drowning in data — but starving for insights.</div>
+              <div class="check-item"><div class="check-dot" style="background:var(--red);"></div><span style="font-size:12px;color:#888;">Raw data sits in silos — disconnected</span></div>
+              <div class="check-item"><div class="check-dot" style="background:var(--red);"></div><span style="font-size:12px;color:#888;">Reports take days, decisions wait</span></div>
+              <div class="check-item"><div class="check-dot" style="background:var(--red);"></div><span style="font-size:12px;color:#888;">Teams work off outdated numbers</span></div>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="inner" style="min-height:200px;display:flex;flex-direction:column;justify-content:center;">
+              <div style="color:var(--muted);font-size:10px;letter-spacing:2px;font-family:var(--mono);margin-bottom:14px;">THE ROLE OF DATA ENGINEERING</div>
+              <div class="pipe"><div class="pipe-node">Raw Data</div><div class="pipe-arr">→</div><div class="pipe-node">Clean Pipeline</div><div class="pipe-arr">→</div><div class="pipe-node green">Smart Decisions</div></div>
+              <div style="font-size:13px;line-height:1.7;margin-top:12px;color:#ccc;">Data engineers build the infrastructure that transforms noise into signal — making your business <span style="color:var(--blue);">faster</span>, <span style="color:var(--green);">smarter</span>, and <span style="color:var(--gold);">more competitive</span>.</div>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="inner" style="min-height:200px;display:flex;flex-direction:column;justify-content:center;">
+              <div style="color:var(--muted);font-size:10px;letter-spacing:2px;font-family:var(--mono);margin-bottom:14px;">THE BUSINESS IMPACT</div>
+              <div class="stat-grid">
+                <div class="stat-box"><div class="stat-val" style="color:var(--green);">3x</div><div class="stat-label">faster reporting</div></div>
+                <div class="stat-box"><div class="stat-val" style="color:var(--blue);">60%</div><div class="stat-label">less manual work</div></div>
+                <div class="stat-box"><div class="stat-val" style="color:var(--gold);font-size:14px;">real-time</div><div class="stat-label">visibility</div></div>
+                <div class="stat-box"><div class="stat-val" style="color:var(--red);">0</div><div class="stat-label">data silos</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="inner" style="min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+              <svg class="grid-svg" viewBox="0 0 500 220" preserveAspectRatio="none"><line x1="0" y1="55" x2="500" y2="55" stroke="#1a2a3a" stroke-width="0.5"/><line x1="0" y1="110" x2="500" y2="110" stroke="#1a2a3a" stroke-width="0.5"/><line x1="125" y1="0" x2="125" y2="220" stroke="#1a2a3a" stroke-width="0.5"/><line x1="250" y1="0" x2="250" y2="220" stroke="#1a2a3a" stroke-width="0.5"/><line x1="375" y1="0" x2="375" y2="220" stroke="#1a2a3a" stroke-width="0.5"/></svg>
+              <div style="position:relative;z-index:1;">
+                <div style="font-size:16px;font-weight:500;line-height:1.6;margin-bottom:6px;">Data is powerful.</div>
+                <div style="color:var(--blue);font-size:16px;font-weight:500;margin-bottom:20px;">But only when engineered<br>to drive decisions.</div>
+                <div style="color:var(--muted);font-size:11px;font-family:var(--mono);margin-bottom:18px;">at vertex, that's exactly what we build.</div>
+                <div class="cta-btn">Save for later →</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-controls">
+          <button class="ctrl-btn" onclick="go('s1','c1',-1,5)">← prev</button>
+          <div style="display:flex;gap:6px;" id="d1">
+            <div class="dot active" onclick="goTo('s1','c1','d1',0,5)"></div>
+            <div class="dot" onclick="goTo('s1','c1','d1',1,5)"></div>
+            <div class="dot" onclick="goTo('s1','c1','d1',2,5)"></div>
+            <div class="dot" onclick="goTo('s1','c1','d1',3,5)"></div>
+            <div class="dot" onclick="goTo('s1','c1','d1',4,5)"></div>
+          </div>
+          <button class="ctrl-btn" onclick="go('s1','c1',1,5)">next →</button>
+        </div>
+      </div>
+      <div class="tags">
+        <span class="tag">#dataengineering</span>
+        <span class="tag">#businessgrowth</span>
+        <span class="tag">#vertextech</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       POST 2 — EMPLOYER BRANDING REEL
+  ══════════════════════════════════════════ -->
+  <div class="post-card">
+    <div class="post-header">
+      <div class="post-meta">
+        <span class="post-num">POST 02</span>
+        <span class="post-title">Employer Branding Story</span>
+      </div>
+      <div class="post-badges">
+        <span class="badge blue">Reel</span>
+        <span class="badge">Wed · Week 1</span>
+        <span class="badge">Instagram · Facebook</span>
+      </div>
+    </div>
+    <div class="post-body">
+      <div class="carousel-wrap">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <span style="font-family:var(--mono);font-size:10px;color:var(--blue);letter-spacing:2px;">REEL PREVIEW</span>
+          <span class="slide-counter" id="c2">01 / 04</span>
+        </div>
+        <div id="s2">
+          <div class="slide active">
+            <div class="inner" style="min-height:200px;display:flex;flex-direction:column;justify-content:center;">
+              <div style="color:var(--muted);font-size:10px;letter-spacing:2px;font-family:var(--mono);margin-bottom:14px;">SPRINT BOARD — MONDAY</div>
+              <div class="board">
+                <div class="board-col">
+                  <div class="board-col-title">TO DO</div>
+                  <div class="board-ticket" style="background:#0c2233;color:var(--blue);">API auth fix</div>
+                  <div class="board-ticket" style="background:#0c2233;color:var(--blue);">DB indexing</div>
+                </div>
+                <div class="board-col">
+                  <div class="board-col-title">IN PROGRESS</div>
+                  <div class="board-ticket" style="background:#1a2d1a;color:var(--green);">Pipeline v2</div>
+                  <div class="board-ticket" style="background:#1a2d1a;color:var(--green);">Dashboard</div>
+                </div>
+                <div class="board-col">
+                  <div class="board-col-title">DONE</div>
+                  <div class="board-ticket" style="background:#2a2a1a;color:var(--gold);">Auth module</div>
+                </div>
+              </div>
+              <div style="margin-top:10px;color:var(--muted);font-size:10px;font-family:var(--mono);">sprint 14 — 6 members active</div>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="inner" style="min-height:200px;display:flex;flex-direction:column;justify-content:center;">
+              <div style="color:var(--muted);font-size:10px;letter-spacing:2px;font-family:var(--mono);margin-bottom:14px;">CODE REVIEW — WEDNESDAY</div>
+              <div class="code-block" style="margin-bottom:12px;">
+                <div style="color:var(--muted);margin-bottom:8px;">pipeline_builder.py — 3 comments</div>
+                <div style="border-left:2px solid var(--blue);padding-left:10px;">
+                  <div><span class="code-kw">def</span> <span class="code-fn">transform</span>(df):</div>
+                  <div style="padding-left:16px;"><span class="code-kw">return</span> df.<span class="code-fn">dropna</span>().<span class="code-fn">reset_index</span>()</div>
+                </div>
+              </div>
+              <div class="review-comment">
+                <div class="mini-avatar" style="background:#185FA5;">MK</div>
+                <div class="comment-bubble" style="background:#0c2233;">consider handling empty frames edge case here</div>
+              </div>
+              <div class="review-comment">
+                <div class="mini-avatar" style="background:#0F6E56;">SR</div>
+                <div class="comment-bubble" style="background:#1a2d1a;">good catch — fixing now</div>
+              </div>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="inner" style="min-height:200px;display:flex;flex-direction:column;justify-content:center;">
+              <div style="color:var(--muted);font-size:10px;letter-spacing:2px;font-family:var(--mono);margin-bottom:14px;">STANDUP CALL — THURSDAY 10AM</div>
+              <div class="team-member">
+                <div class="avatar" style="background:#185FA5;">AH</div>
+                <div style="flex:1;"><div style="font-size:13px;font-weight:500;">Ahmed Hassan</div><div style="color:var(--muted);font-size:10px;font-family:var(--mono);">Cairo · Backend</div></div>
+                <div style="width:8px;height:8px;border-radius:50%;background:var(--green);"></div>
+              </div>
+              <div class="team-member">
+                <div class="avatar" style="background:#534AB7;">PK</div>
+                <div style="flex:1;"><div style="font-size:13px;font-weight:500;">Priya Kumar</div><div style="color:var(--muted);font-size:10px;font-family:var(--mono);">Mumbai · Data Eng</div></div>
+                <div style="width:8px;height:8px;border-radius:50%;background:var(--green);"></div>
+              </div>
+              <div class="team-member">
+                <div class="avatar" style="background:#712B13;">LM</div>
+                <div style="flex:1;"><div style="font-size:13px;font-weight:500;">Lena Müller</div><div style="color:var(--muted);font-size:10px;font-family:var(--mono);">Berlin · DevOps</div></div>
+                <div style="width:8px;height:8px;border-radius:50%;background:var(--green);"></div>
+              </div>
+              <div style="margin-top:10px;color:var(--muted);font-size:10px;font-family:var(--mono);text-align:center;">3 timezones. 1 team.</div>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="inner" style="min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+              <div style="font-size:17px;font-weight:500;line-height:1.6;margin-bottom:8px;">Innovation doesn't happen in isolation.</div>
+              <div style="color:var(--blue);font-size:17px;font-weight:500;margin-bottom:20px;">It happens in connected teams.</div>
+              <div class="cta-btn">Join our team →</div>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-controls">
+          <button class="ctrl-btn" onclick="go('s2','c2',-1,4)">← prev cut</button>
+          <div style="display:flex;gap:6px;" id="d2">
+            <div class="dot active" onclick="goTo('s2','c2','d2',0,4)"></div>
+            <div class="dot" onclick="goTo('s2','c2','d2',1,4)"></div>
+            <div class="dot" onclick="goTo('s2','c2','d2',2,4)"></div>
+            <div class="dot" onclick="goTo('s2','c2','d2',3,4)"></div>
+          </div>
+          <button class="ctrl-btn" onclick="go('s2','c2',1,4)">next cut →</button>
+        </div>
+      </div>
+      <div class="tags">
+        <span class="tag">#remotework</span>
+        <span class="tag">#techteam</span>
+        <span class="tag">#vertextech</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       POST 3 — SOCIAL PROOF STATIC
+  ══════════════════════════════════════════ -->
+  <div class="post-card">
+    <div class="post-header">
+      <div class="post-meta">
+        <span class="post-num">POST 03</span>
+        <span class="post-title">Social Proof</span>
+      </div>
+      <div class="post-badges">
+        <span class="badge blue">Static Post</span>
+        <span class="badge">Fri · Week 1</span>
+        <span class="badge">LinkedIn · Instagram · Facebook</span>
+      </div>
+    </div>
+    <div class="post-body">
+      <div style="margin-bottom:8px;font-family:var(--mono);font-size:10px;color:var(--blue);letter-spacing:2px;">ENGINEER PERSPECTIVE</div>
+      <div class="inner">
+        <svg class="grid-svg" viewBox="0 0 500 260" preserveAspectRatio="none"><line x1="0" y1="65" x2="500" y2="65" stroke="#1a2a3a" stroke-width="0.5"/><line x1="0" y1="130" x2="500" y2="130" stroke="#1a2a3a" stroke-width="0.5"/><line x1="0" y1="195" x2="500" y2="195" stroke="#1a2a3a" stroke-width="0.5"/><line x1="125" y1="0" x2="125" y2="260" stroke="#1a2a3a" stroke-width="0.5"/><line x1="250" y1="0" x2="250" y2="260" stroke="#1a2a3a" stroke-width="0.5"/><line x1="375" y1="0" x2="375" y2="260" stroke="#1a2a3a" stroke-width="0.5"/></svg>
+        <div style="position:relative;z-index:1;">
+          <div class="quote-mark">"</div>
+          <div class="quote-text">Here, challenges aren't blockers —<br>they're opportunities to build <span style="color:var(--blue);">smarter systems.</span></div>
+          <div class="quote-author">
+            <div style="position:relative;flex-shrink:0;">
+              <div class="avatar" style="background:#185FA5;width:48px;height:48px;">SR</div>
+              <div style="position:absolute;bottom:0;right:0;width:12px;height:12px;border-radius:50%;background:var(--green);border:2px solid var(--card);"></div>
+            </div>
+            <div style="flex:1;">
+              <div style="font-size:13px;font-weight:600;">Sara Rashed</div>
+              <div style="color:var(--muted);font-size:11px;font-family:var(--mono);">Senior Data Engineer · Vertex</div>
+            </div>
+            <div style="color:var(--muted);font-size:9px;font-family:var(--mono);">3 yrs at vertex</div>
+          </div>
+        </div>
+      </div>
+      <div class="stat-grid" style="margin-top:12px;">
+        <div class="stat-box"><div class="stat-val" style="color:var(--blue);">12+</div><div class="stat-label">engineers</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:var(--green);">4.8</div><div class="stat-label">team rating</div></div>
+        <div class="stat-box" style="grid-column:span 2;"><div class="stat-val" style="color:var(--gold);">100%</div><div class="stat-label">remote-ready</div></div>
+      </div>
+      <div class="cta-block"><div class="cta-label">want to know more about life at vertex?</div><div class="cta-btn">Read our story →</div></div>
+      <div class="tags"><span class="tag">#techculture</span><span class="tag">#employerbranding</span><span class="tag">#vertextech</span></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       POST 4 — DEVELOPER MEME
+  ══════════════════════════════════════════ -->
+  <div class="post-card">
+    <div class="post-header">
+      <div class="post-meta">
+        <span class="post-num">POST 04</span>
+        <span class="post-title">Relatable Engagement</span>
+      </div>
+      <div class="post-badges">
+        <span class="badge blue">Meme</span>
+        <span class="badge">Mon · Week 2</span>
+        <span class="badge">Instagram · Facebook</span>
+      </div>
+    </div>
+    <div class="post-body">
+      <div style="margin-bottom:8px;font-family:var(--mono);font-size:10px;color:var(--blue);letter-spacing:2px;">DEVELOPER REALITY</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
+        <div class="inner">
+          <div style="color:var(--muted);font-size:10px;letter-spacing:1px;font-family:var(--mono);margin-bottom:14px;text-align:center;">EXPECTATION</div>
+          <div style="font-size:26px;font-weight:600;color:var(--green);text-align:center;margin-bottom:12px;">~5 min</div>
+          <div class="code-block">
+            <div><span style="color:var(--muted);">$</span> git commit -m <span class="code-str">"quick fix"</span></div>
+            <div><span style="color:var(--muted);">$</span> git push</div>
+            <div style="color:var(--muted);font-size:10px;margin-top:4px;">✓ done.</div>
+          </div>
+        </div>
+        <div class="inner">
+          <div style="color:var(--muted);font-size:10px;letter-spacing:1px;font-family:var(--mono);margin-bottom:14px;text-align:center;">REALITY</div>
+          <div style="font-size:26px;font-weight:600;color:var(--red);text-align:center;margin-bottom:12px;">3 hrs</div>
+          <div class="code-block" style="background:#2d1e1e;">
+            <div><span style="color:var(--muted);">#</span> <span style="color:var(--red);">architecture discussion</span></div>
+            <div><span style="color:var(--muted);">#</span> <span style="color:var(--red);">4 new tickets opened</span></div>
+            <div style="color:var(--muted);font-size:10px;margin-top:4px;">✗ still broken.</div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;padding-top:14px;border-top:1px solid var(--border);">
+        <div style="color:var(--muted);font-size:12px;margin-bottom:10px;">tag a teammate who knows this feeling</div>
+        <div class="tags" style="justify-content:center;border:none;padding:0;margin:0;"><span class="tag">#devlife</span><span class="tag">#dataengineering</span><span class="tag">#vertextech</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       POST 5 — CASE STUDY CAROUSEL
+  ══════════════════════════════════════════ -->
+  <div class="post-card">
+    <div class="post-header">
+      <div class="post-meta">
+        <span class="post-num">POST 05</span>
+        <span class="post-title">Case Study Impact</span>
+      </div>
+      <div class="post-badges">
+        <span class="badge blue">Carousel</span>
+        <span class="badge">Wed · Week 2</span>
+        <span class="badge">LinkedIn · Facebook</span>
+      </div>
+    </div>
+    <div class="post-body">
+      <div class="carousel-wrap">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <span style="font-family:var(--mono);font-size:10px;color:var(--blue);letter-spacing:2px;">CASE STUDY</span>
+          <span class="slide-counter" id="c5">01 / 04</span>
+        </div>
+        <div id="s5">
+          <div class="slide active">
+            <div class="inner" style="min-height:200px;display:flex;flex-direction:column;justify-content:center;">
+              <div style="color:var(--muted);font-size:10px;letter-spacing:2px;font-family:var(--mono);margin-bottom:14px;">THE PROBLEM</div>
+              <div style="font-size:16px;font-weight:500;line-height:1.5;margin-bottom:14px;">Manual reports taking days to produce</div>
+              <div class="check-item"><div class="check-dot" style="background:var(--red);"></div><span style="font-size:12px;color:#888;">Data pulled manually from 6 sources</span></div>
+              <div class="check-item"><div class="check-dot" style="background:var(--red);"></div><span style="font-size:12px;color:#888;">3 days to clean &amp; format</span></div>
+              <div class="check-item"><div class="check-dot" style="background:var(--red);"></div><span style="font-size:12px;color:#888;">Decisions delayed every week</span></div>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="inner" style="min-height:200px;display:flex;flex-direction:column;justify-content:center;">
+              <div style="color:var(--muted);font-size:10px;letter-spacing:2px;font-family:var(--mono);margin-bottom:14px;">THE SOLUTION</div>
+              <div style="font-size:16px;font-weight:500;line-height:1.5;margin-bottom:14px;">Real-time data pipeline built by Vertex</div>
+              <div class="pipe"><div class="pipe-node">Sources</div><div class="pipe-arr">→</div><div class="pipe-node">ETL</div><div class="pipe-arr">→</div><div class="pipe-node">Warehouse</div><div class="pipe-arr">→</div><div class="pipe-node green">Dashboard</div></div>
+              <div style="margin-top:10px;color:var(--muted);font-size:10px;font-family:var(--mono);">updates every 60 seconds — automatically</div>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="inner" style="min-height:200px;display:flex;flex-direction:column;justify-content:center;">
+              <div style="color:var(--muted);font-size:10px;letter-spacing:2px;font-family:var(--mono);margin-bottom:14px;">THE RESULT</div>
+              <div style="font-size:16px;font-weight:500;margin-bottom:14px;">From 3 days to real-time</div>
+              <div class="stat-grid">
+                <div class="stat-box"><div class="stat-val" style="color:var(--red);">72h</div><div class="stat-label">before</div></div>
+                <div class="stat-box"><div class="stat-val" style="color:var(--green);font-size:16px;">&lt;1min</div><div class="stat-label">after</div></div>
+                <div class="stat-box"><div class="stat-val" style="color:var(--red);">6</div><div class="stat-label">manual sources</div></div>
+                <div class="stat-box"><div class="stat-val" style="color:var(--green);">1</div><div class="stat-label">live dashboard</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="inner" style="min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+              <div style="color:var(--muted);font-size:10px;letter-spacing:2px;font-family:var(--mono);margin-bottom:14px;">WHEN REPORTING BECOMES REAL-TIME</div>
+              <div style="color:var(--blue);font-size:20px;font-weight:500;line-height:1.6;margin-bottom:20px;">decisions become smarter.</div>
+              <div class="cta-btn">Discover how we can help →</div>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-controls">
+          <button class="ctrl-btn" onclick="go('s5','c5',-1,4)">← prev</button>
+          <div style="display:flex;gap:6px;" id="d5">
+            <div class="dot active" onclick="goTo('s5','c5','d5',0,4)"></div>
+            <div class="dot" onclick="goTo('s5','c5','d5',1,4)"></div>
+            <div class="dot" onclick="goTo('s5','c5','d5',2,4)"></div>
+            <div class="dot" onclick="goTo('s5','c5','d5',3,4)"></div>
+          </div>
+          <button class="ctrl-btn" onclick="go('s5','c5',1,4)">next →</button>
+        </div>
+      </div>
+      <div class="tags"><span class="tag">#dataengineering</span><span class="tag">#realtimedata</span><span class="tag">#vertextech</span></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       POST 6 — POLL
+  ══════════════════════════════════════════ -->
+  <div class="post-card">
+    <div class="post-header">
+      <div class="post-meta">
+        <span class="post-num">POST 06</span>
+        <span class="post-title">Market Interaction</span>
+      </div>
+      <div class="post-badges">
+        <span class="badge blue">Poll</span>
+        <span class="badge">Fri · Week 2</span>
+        <span class="badge">LinkedIn · Facebook</span>
+      </div>
+    </div>
+    <div class="post-body">
+      <div style="margin-bottom:8px;font-family:var(--mono);font-size:10px;color:var(--blue);letter-spacing:2px;">COMMUNITY POLL</div>
+      <div style="text-align:center;margin-bottom:6px;">
+        <div style="font-size:17px;font-weight:500;">Every tech stack tells a story.</div>
+        <div style="color:var(--blue);font-size:17px;font-weight:500;">What's yours?</div>
+      </div>
+      <div style="color:var(--muted);font-size:11px;font-family:var(--mono);text-align:center;margin-bottom:18px;">pick your primary cloud platform</div>
+      <div id="poll-opts">
+        <div class="opt" onclick="vote(this,0)">
+          <div style="width:32px;height:32px;border-radius:6px;background:#0c2233;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--mono);font-size:11px;color:var(--blue);">AWS</div>
+          <div style="flex:1;"><div style="font-size:13px;font-weight:500;">AWS</div><div style="color:var(--muted);font-size:11px;">Amazon Web Services</div></div>
+          <div class="bar-wrap"><div class="bar" style="width:0%;" data-pct="38"></div></div>
+          <div class="pct">38%</div>
+        </div>
+        <div class="opt" onclick="vote(this,1)">
+          <div style="width:32px;height:32px;border-radius:6px;background:#0c2233;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--mono);font-size:11px;color:#60a0d0;">AZ</div>
+          <div style="flex:1;"><div style="font-size:13px;font-weight:500;">Azure</div><div style="color:var(--muted);font-size:11px;">Microsoft Azure</div></div>
+          <div class="bar-wrap"><div class="bar" style="width:0%;" data-pct="29"></div></div>
+          <div class="pct">29%</div>
+        </div>
+        <div class="opt" onclick="vote(this,2)">
+          <div style="width:32px;height:32px;border-radius:6px;background:#0c2233;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--mono);font-size:11px;color:var(--green);">GCP</div>
+          <div style="flex:1;"><div style="font-size:13px;font-weight:500;">GCP</div><div style="color:var(--muted);font-size:11px;">Google Cloud Platform</div></div>
+          <div class="bar-wrap"><div class="bar" style="width:0%;" data-pct="22"></div></div>
+          <div class="pct">22%</div>
+        </div>
+        <div class="opt" onclick="vote(this,3)">
+          <div style="width:32px;height:32px;border-radius:6px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--mono);font-size:9px;color:var(--muted);">MUL</div>
+          <div style="flex:1;"><div style="font-size:13px;font-weight:500;">Multi-cloud / Other</div><div style="color:var(--muted);font-size:11px;">We use more than one</div></div>
+          <div class="bar-wrap"><div class="bar" style="width:0%;" data-pct="11"></div></div>
+          <div class="pct">11%</div>
+        </div>
+      </div>
+      <div id="poll-result" style="display:none;background:var(--blue-dim);border:1px solid #1a3a55;border-radius:8px;padding:14px;text-align:center;margin-top:12px;">
+        <div style="color:var(--blue);font-size:13px;margin-bottom:4px;">thanks for voting!</div>
+        <div style="color:var(--muted);font-size:11px;font-family:var(--mono);">share your stack story in the comments</div>
+      </div>
+      <div class="tags"><span class="tag">#cloudcomputing</span><span class="tag">#devops</span><span class="tag">#vertextech</span></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const cursors = {};
+  function go(sid, cid, dir, total) {
+    if (!cursors[sid]) cursors[sid] = 0;
+    const slides = document.querySelectorAll('#'+sid+' .slide');
+    const dots = document.querySelectorAll('#d'+sid.slice(1)+' .dot');
+    slides[cursors[sid]].classList.remove('active');
+    if(dots.length) dots[cursors[sid]].classList.remove('active');
+    cursors[sid] = (cursors[sid] + dir + total) % total;
+    slides[cursors[sid]].classList.add('active');
+    if(dots.length) dots[cursors[sid]].classList.add('active');
+    const pad = n => String(n).padStart(2,'0');
+    document.getElementById(cid).textContent = pad(cursors[sid]+1)+' / '+pad(total);
+  }
+  function goTo(sid, cid, did, idx, total) {
+    if (!cursors[sid]) cursors[sid] = 0;
+    const slides = document.querySelectorAll('#'+sid+' .slide');
+    const dots = document.querySelectorAll('#'+did+' .dot');
+    slides[cursors[sid]].classList.remove('active');
+    dots[cursors[sid]].classList.remove('active');
+    cursors[sid] = idx;
+    slides[cursors[sid]].classList.add('active');
+    dots[cursors[sid]].classList.add('active');
+    const pad = n => String(n).padStart(2,'0');
+    document.getElementById(cid).textContent = pad(cursors[sid]+1)+' / '+pad(total);
+  }
+  let pollVoted = false;
+  function vote(el, idx) {
+    if (pollVoted) return;
+    pollVoted = true;
+    el.style.borderColor = 'var(--green)';
+    el.style.background = '#0c1e14';
+    document.querySelectorAll('.bar').forEach(b => b.style.width = b.dataset.pct + '%');
+    document.querySelectorAll('.pct').forEach(p => p.style.display = 'block');
+    document.querySelectorAll('.opt').forEach(o => o.style.cursor = 'default');
+    document.getElementById('poll-result').style.display = 'block';
+  }
+</script>
+</body>
+</html>
